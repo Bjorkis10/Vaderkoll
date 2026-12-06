@@ -92,15 +92,21 @@ Obs: snölogiken är enhetstestad med syntetisk data, inte mot verkligt snöfall
 Appen har en vyväxlare (`Planera | Väder`) under platsraden. Det är **samma sida och samma data**: båda vyerna läser `state.src` / `buildDays()`,
 och att byta vy anropar bara `render()`, aldrig `load()` (inga nya prognosanrop). Vald vy sparas i `sv1:settings` som `view` (`"plan"` | `"weather"`,
 standard `plan` för befintliga användare). Plats, favoriter, vald dag, aktivitet, egna lägen, gränsvärden, tidsfilter och cache delas av båda vyerna.
-`state.selDay` är delad; `state.selHour` (vald timme) och `state.cmpOpen` (utfälld källjämförelse) gäller bara Väder och sparas inte.
+`state.selDay` är delad; `state.selHour` (vald timme) gäller bara Planera. Väder har `state.wOpen` (utfällda dagar), `state.wSrc` (utfällda källrader/nätter) och `state.wScroll` (dag att visa); inget av det sparas.
 
 - **Planera** = scorekortet (oförändrad poängsättning: `judge`, `consensus`, `agreement`, `bestWindow`). Gult betyder gränsfall som oftast är användbart, inte olämpligt.
   Gul har prickmönster, röd snedstreck, så färgen är aldrig ensam bärare. Heron (bästa tiden över hela perioden) och dagens understrukna bästa fönster är två skilda saker.
-- **Väder** = allmän prognos, färgas aldrig efter aktivitetens gränsvärden: stor temperatur med stämningsbakgrund (klart/moln/regn/snö/natt),
-  scrollbar timremsa (hela dygnet, ignorerar Planeras tidsfilter), veckolista med gemensam temperaturskala, kort (nederbörd, vind, molnighet, känns som, sol, källor)
-  och utfällbar "Jämför väderkällor" (samma `detailTable()` som Planera, men utan aktivitetsfärger).
+- **Väder** = allmän prognos för att titta noggrant, färgas aldrig efter aktivitetens gränsvärden (omgjord 2026-12-06, återställningspunkt: taggen `fore-vader-redesign`):
+  1. **Nu-rad** (`.sum.now`): aktuell timme, väderbild, vind/byar/riktning, resten av dagen och en mening om nästa nederbörd (`precipOutlook`; en regnperiod tål 2 torra timmar).
+  2. **Diagram 48 h** (`wxChart`, inline-SVG i full bredd, ritas om vid storleksändring): temperatur med källornas spridning som band (varm linje över 0°, blå under),
+     nederbörd (mörk = medel, ljus = högsta källan), vind var 1–3:e timme (orange vid byvind ≥ 10 m/s), natt skuggad. Avläsning med finger/mus (`wxRead`).
+  3. **Timme för timme**: en utfällbar dag per rad (`details.wday`, idag och imorgon öppna), dagens sammanfattning och soltider i rubriken.
+     En rad per timme: tid, ikon, temp, nederbörd (stapel + spridning `0,1–1,2` + ▲ vid oenighet), vind (byvind) + pil. Tryck på raden → källornas egna värden.
+     Nattens timmar 00–06 fälls ihop (inte idag). När **alla** källor bara har grova steg visas 6-timmarsblock (`wxGroups`: högsta temp, summa nederbörd, högsta vind) i stället för interpolerade timmar.
+  4. "Om prognosen" med källstatus.
+  Från Planera: länken "Se vädret i detalj för …" under dagens tabell öppnar Väder på den dagen (`toWeather`).
 
-**Texter och kontroller (förenklade 2026-11-19):** korten i Väder har korta rader; förklaringar ligger i den utfällbara "Om prognosen" (`state.aboutOpen`, sparas inte) och källjämförelsen i "Jämför väderkällor". Under temperaturen står t.ex. "Sammanvägd prognos · 3 källor", och för idag "Resten av dagen: högst …, lägst …". I Planera ligger tidsfilter, minsta fönster och gränsvärden bakom "Tider och gränsvärden" (`state.editOpen`) med sammanfattningen "07–19 · minst 3 h" bredvid. Röd rutfärg är mjukare men har kvar snedstrecken.
+**Texter och kontroller:** förklaringar i Väder ligger i den utfällbara "Om prognosen" (`state.aboutOpen`, sparas inte). I Planera ligger tidsfilter, minsta fönster och gränsvärden bakom "Tider och gränsvärden" (`state.editOpen`) med sammanfattningen "07–19 · minst 3 h" bredvid. Röd rutfärg är mjukare men har kvar snedstrecken.
 
 ### Hur Väder räknar (se kommentaren ovanför `combine()` i koden)
 - Samlad timme = medelvärde över de källor som har ett värde just den timmen. Saknad källa lämnas utanför (aldrig 0). Gäller temp, nederbörd, vind, byvind, moln.
@@ -108,7 +114,7 @@ standard `plan` för befintliga användare). Plats, favoriter, vald dag, aktivit
 - Väderbeskrivning/symbol är **härledd** (ingen källa anger den): nederbörd >= 0,1 mm/h ger regn/snö (lätt < 0,5, < 2, kraftigt >= 2 mm/h; snö vid snöandel >= 50 %, blandat 20–50 %), annars molntäcke (<20 % klart, <45 mest klart, <70 halvklart, <90 mestadels molnigt, annars mulet). Dagens symbol: regn/snö om dygnssumman >= 0,5 mm, annars molntäcke 06–18.
 - Sol upp/ned är **beräknad** med astronomisk formel (`sunTimes`, ca ±2 min, kontrollerad mot Stockholm 21 dec) och styr dag/natt-symboler och bakgrund. Inte hämtad.
 - Känns som = vindkyla (kanadensiska formeln), bara vid <= 10 °C och >= 1,3 m/s medelvind. Annars visas "–" med förklaring.
-- Kursiv temperatur i timremsan = alla bidragande källor är interpolerade från grövre tidssteg.
+- Kursiv temperatur i timtabellen = alla bidragande källor är interpolerade från grövre tidssteg.
 - Allt är prognoser. Appen visar inga observationer och hävdar inget om banans tillgänglighet eller skick.
 
 ### Medvetet utelämnat (finns inte i det normaliserade datat)
@@ -118,7 +124,7 @@ Luftfuktighet, UV och sikt. De skulle kräva ändringar i alla tre adaptrar (`SO
 Inline-SVG (inga bilder, ikonbibliotek eller emoji). Rör aldrig Planera (poäng, lägen, tröskelvärden, bästa fönster).
 
 **EN klassificering:** `classify(c)` (+ `describe(c, night)`) tar `{precip, snow, cloud}` från `combine()` och ger
-`{key, cover, lvl, label, night}`. Samma objekt styr text, sammanfattningsbild, timikon och veckoikon, så bild och text kan inte säga emot varandra.
+`{key, cover, lvl, label, night}`. Samma objekt styr text, nu-radens bild, timikon och dagikon, så bild och text kan inte säga emot varandra.
 - Nederbörd ≥ 0,1 mm/h: styrka `lvl` 1/2/3 vid <0,5 / <2 / ≥2 mm. Snöandel ≥ 0,5 → `snow`; 0,2–0,5 → `sleet` (Snöblandat regn); annars `rain`.
   Okänd typ (`snow == null`): ritas som regn men texten är "Nederbörd". Temperatur används aldrig för regn/snö.
 - Torrt: molnighet <20 klart, <45 `few` (Mest klart), <70 `half` (Halvklart), <90 `mostly` (Mestadels molnigt), annars `overcast` (Mulet).
@@ -128,7 +134,7 @@ Inline-SVG (inga bilder, ikonbibliotek eller emoji). Rör aldrig Planera (poäng
 - Bakgrundston: `toneOf` → clear/cloud/rain/snow/night/neutral (CSS `.sum[data-tone]`).
 
 **Ritning:** `wIcon(st, px)` (48×48, små ikoner) och `wxScene(st)` (400×240, sammanfattningen) delar byggstenar `cloudG`/`moonG`. Scenen får egna gradient-id (`wx1s`, `wx1m`, …) via räknaren `wxUid`.
-**Layout:** `.sum` har texten till vänster och scenen (`.art`, `aria-hidden`, `pointer-events:none`, maskad mot texten) absolut till höger i en kolumn `--aw`; kortets höjd ändras inte (dator ≈243 px mot 250 tidigare, mobil ≈177 mot 193). På mobil ligger scenen mellan datumraden och högst/lägst-raden.
+**Layout:** nu-raden (`.sum.now`) har texten till vänster och scenen (`.art`, `aria-hidden`, `pointer-events:none`, maskad mot texten) absolut till höger i en kolumn `--aw` (mobil 112 px).
 **Animation:** bara `transform`/`opacity` på få element (molndrift, solglöd, droppar, flingor, stjärnor). `prefers-reduced-motion` stänger av alla (full statisk bild); `#viewWeather[hidden]` pausar.
 **Verifierat (Playwright mot lokala mockade fixturer, inget kvar i appen):** alla lägen dag/natt på dator och mobil, 320 px utan sidledsscroll, reduced-motion, unika id, inga extra nätanrop vid byte av dag/timme, saknad data, Planera byte-identisk mot förra versionen.
 **Begränsningar:** inte testat med skärmläsare eller på riktiga enheter; molnformerna är stiliserade; snö/regn visas som statiska positioner med lätt rörelse, inte en simulering.

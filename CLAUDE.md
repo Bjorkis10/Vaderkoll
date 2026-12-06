@@ -51,8 +51,11 @@ Obs: snölogiken är enhetstestad med syntetisk data, inte mot verkligt snöfall
 Se PROJECT.md ("Två vyer"). `render()` väljer `renderPlan()`/`renderWeather()`; byte av vy får aldrig anropa `load()`. Vyn sparas som `view` i `sv1:settings`. Ändra inte `judge/consensus/agreement/bestWindow` utan att ändra poängmodellen i PROJECT.md.
 
 
+## Väder-vyn (omgjord 2026-12-06)
+Nu-rad, diagram 48 h (`wxChart`) och timtabell per dag (`wxGroups`/`wxRowHtml`), se PROJECT.md "Två vyer". Grova tidssteg visas som 6-timmarsblock, aldrig som påhittade timmar. Diagrammets färger sätts med CSS-klasser (`.mg-*`), inte i SVG-attribut, så att mörkt läge fungerar. Återställning: taggen `fore-vader-redesign`.
+
 ## Väderbilder
-Väder-vyns bilder styrs av EN klassificering, `classify()`/`describe()` (se PROJECT.md "Väderbilder"). Text, sammanfattningsscen (`wxScene`), timikon och veckoikon (`wIcon`) ska alltid använda samma `describe`-resultat. Regn/snö kommer från nederbördsdata, aldrig temperatur. Animationer: bara transform/opacity, måste respektera `prefers-reduced-motion`. Rör inte Planera.
+Väder-vyns bilder styrs av EN klassificering, `classify()`/`describe()` (se PROJECT.md "Väderbilder"). Text, nu-radens scen (`wxScene`), timikon och dagikon (`wIcon`) ska alltid använda samma `describe`-resultat. Regn/snö kommer från nederbördsdata, aldrig temperatur. Animationer: bara transform/opacity, måste respektera `prefers-reduced-motion`. Rör inte Planera.
 
 - DMI svarar ibland 429 "Server is busy" för alla användare (verifierat 2026-11-19, även med ett enda litet anrop; inte vårt anropstak). Appen cachar DMI i 90 min, ↻ hoppar över DMI om data är yngre än 10 min, försöker 3 gånger med paus och sedan i bakgrunden en gång i minuten (max 5) och visar annars gammal data. `wind-dir-10m` begärs inte från DMI (ej verifierat).
 
