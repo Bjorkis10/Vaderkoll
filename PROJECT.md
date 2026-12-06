@@ -12,8 +12,8 @@ Cykling, Grillning, egna lägen). Standardplats: **Ljungbyhed GK** (ungefärlig 
 - Aktivitetslägen med justerbara gränsvärden (temp min/max, regn, vind, byvind, moln, gul marginal %); egna lägen kan skapas/tas bort.
   Läge "Ingen" = rå prognos.
 - Tidsfilter (standard 07–19) och "bästa fönster" per dag (längsta gröna, annars gröna/gula, minst N timmar; N per aktivitet).
-- Förklaring av nekade timmar (`kallt`, `nederbörd`, `snö`, `vind`, `byvind`, `moln`) både i tabellens *Samlat*-kolumn, som tooltip på scorekortets timrutor och som sammanfattning med snabbförslag (t.ex. *Prova Vintergolf →* eller kortare fönster) när inget fönster hittas.
-- Inline-SVG dagsgraf (`dayChartHtml`) som visar källornas temperaturkurvor (SMHI heldragen, Yr streckad, DMI prickad), spridningsband, aktivitetsgräns och nederbördsstaplar.
+- Förklaring av nekade timmar (`kallt`, `nederbörd`, `snö`, `vind`, `byvind`, `moln`) både under raden i Planeras timtabell, som tooltip på scorekortets timrutor och som sammanfattning med snabbförslag (t.ex. *Prova Vintergolf →* eller kortare fönster) när inget fönster hittas.
+- Timtabell för vald dag under scorekortet (samma rader som i Väder, se "Två vyer"), plus 48-timmarsdiagram i Väder.
 - Cache 30 min i localStorage; vid fel visas gammal cache (status `stale`). Källa som är nere kraschar inte appen.
 - Allt sparas i localStorage: plats, favoriter, läge, gränser, tidsfilter.
 
@@ -175,7 +175,7 @@ Appen går att lägga på hemskärmen ("Lägg till på hemskärmen" i Safari, "I
   Formuläret ligger i HTML (`#teePanel`) så att fokus inte tappas vid omritning. Tid och längd sparas (`tee` i `sv1:settings`).
 - **Dela (`shareText`):** `navigator.share` (telefonens delningsmeny), annars urklipp. Text + appens adress, inga personuppgifter.
 - **Säsong:** nya användare (inga sparade inställningar) startar i Vintergolf nov–mar, annars Golf. Befintliga behåller sitt val.
-- **Mobiltabell:** under 600 px ligger Samlat/Enighet under klockslaget (`.tsum`), kolumnen `.sumc` döljs, ✓/~/✕ ligger i hörnet.
+- **Planeras timtabell (omgjord 2026-12-06):** dagsgrafen (`dayChartHtml`) och källtabellen (`detailTable`) är borttagna. Under scorekortet visas vald dags timmar (tidsfiltret) med samma rader som Väder (`wxRowHtml(g, d, nowT, plan)`): ruta i scorekortets färg, skäl under raden (`hourReasons`), bästa fönstret som kant till vänster och en rad ovanför, vald timme från scorekortet markerad. Tryck på raden → källornas värden och deras ✓ ~ ✕.
 - **Mörkt läge:** regler med prefixet `html.dark` sist i CSS byter variabler och de hårdkodade ljusa ytorna (inkl. SVG-grafer och himlar i Väder).
   Klassen `dark` sätts av ett litet skript i `<head>` före första ritningen (ingen vit blixt): sparat val `theme` (`"light"`/`"dark"`) i
   `sv1:settings`, annars `prefers-color-scheme`. Knappen ☾/☀ bredvid ↻ (`applyTheme`) växlar och sparar; innan man tryckt följer appen telefonen,

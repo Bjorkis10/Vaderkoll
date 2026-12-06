@@ -125,16 +125,6 @@
   .legend .h{width:16px;height:16px;flex:none;border-bottom-width:3px}
   .mini{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border-bottom:0}
 
-  /* Dagsgraf (temperaturspann + nederbörd över dagen) */
-  .dchart{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:10px 12px 8px;margin:10px 0 14px}
-  .dchart-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;font-size:12.5px;color:var(--mute)}
-  .dchart-leg{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-  .dchart-leg span{display:inline-flex;align-items:center;gap:5px}
-  .dchart-leg i{display:inline-block;width:16px;height:2.5px;background:var(--ink)}
-  .dchart-leg i.yr{background:var(--sea);border-bottom:2px dashed var(--sea);height:0}
-  .dchart-leg i.dmi{background:#8c564b;border-bottom:2px dotted #8c564b;height:0}
-  .dchart svg{display:block;width:100%;height:auto;overflow:visible}
-
   /* Timdetalj */
   .detail-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin:26px 0 8px}
   .detail-head h2{margin:0}
@@ -142,20 +132,11 @@
   table{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed;font-variant-numeric:tabular-nums}
   th{font:600 13px var(--sans);color:var(--mute);text-align:left;padding:5px 6px;border-bottom:1px solid var(--ink)}
   td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:top}
-  th.t,td.t{width:44px;font:600 16px var(--serif)}
-  .c{width:22%}
-  td.c b{display:block;font:600 18px/1.1 var(--serif)}
-  td.c span{display:block;color:var(--ink)}
-  td.c .cl{color:var(--mute);font-size:12px}
-  td.c.na{color:var(--mute)}
-  td.src0{background:#e3f2e7}td.src1{background:#fcf1cc}td.src2{background:#f7dedb}
-  td.rainx{box-shadow:inset 0 0 0 2px #ff8a00}
   .coarse{font-style:italic;opacity:.8}
   .badge{display:inline-block;font-size:11.5px;padding:1px 6px;border-radius:4px;background:#ffe5bf;color:#7a3f00;margin:1px 3px 1px 0}
   .badge.ok{background:#dfeee3;color:#17583a}
   .badge.why{background:#f2e2df;color:#7d261e}
   .badge.why1{background:#f7ecc6;color:#664d00}
-  .wdir{display:inline-block;font-size:11.5px;color:var(--mute);margin-left:2px;font-style:normal}
 
   /* Källor längst ned */
   .foot{margin-top:28px;padding-top:12px;border-top:1px solid var(--rule)}
@@ -174,9 +155,6 @@
   .views button{padding:7px 22px;border-radius:999px;font-weight:600;font-size:15px;color:var(--ink);transition:background .15s,color .15s}
   .views button[aria-selected="true"]{background:var(--ink);color:var(--sheet)}
   .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .mk{float:right;margin:0 2px 0 4px;font-size:12px;font-weight:700;color:var(--mute)}
-  tr.selr td{background:#e4eee4;box-shadow:inset 0 1px 0 var(--ink),inset 0 -1px 0 var(--ink)}
-  tr.selr td:first-child{box-shadow:inset 3px 0 0 var(--ink),inset 0 1px 0 var(--ink),inset 0 -1px 0 var(--ink)}
 
   /* ===== Väder-vyn: nu-rad, diagram 48 h, timtabell per dag ===== */
   .wx{display:grid;gap:14px;--warm:#c0483c;--warn:#c46a12;--wnight:rgba(20,51,42,.055)}
@@ -297,6 +275,16 @@
   .wsrc tr:first-child th{color:var(--mute);font-size:12px}
   .wsrc th:first-child{text-align:left;font-weight:600}
   .towx{margin:-4px 0 10px;font-size:14.5px}
+  /* Planera: samma rader, med scorekortets ruta, skäl och bästa fönstret */
+  .ptab{--warm:#c0483c;--warn:#c46a12;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:4px 8px 2px}
+  .wrow .mini{margin-right:5px}
+  .wrow .why{grid-column:3/-1;font-size:12.5px;color:#9a3a2f;margin:-4px 0 3px}
+  .pbest{margin:0 0 8px;font-size:14.5px}
+  .wrow.best{box-shadow:inset 4px 0 0 var(--ink)}
+  .wrow.best .tm{font-weight:700}
+  .wrow.sel{background:#e4eee4}
+  .wsrc .mk0{color:#17583a}.wsrc .mk1{color:#8a6500}.wsrc .mk2{color:#a3352a}
+  .wsrc td[class^="mk"]{font-weight:700;text-align:center}
   @media (max-width:520px){
     .wc{padding:12px 10px 10px}
     .whead,.wrow{grid-template-columns:38px 28px 38px minmax(0,1fr) 88px;gap:0 6px}
@@ -316,8 +304,6 @@
     .hero{padding:10px 0 12px}
     .hbig{font-size:clamp(22px,6vw,28px)}
     th,td{padding:5px 4px}
-    th.t,td.t{width:36px;font-size:15px}
-    td.c b{font-size:16px}
   }
 
   /* ===== Mörker, starttid, uppdaterad-tid ===== */
@@ -337,18 +323,7 @@
   .tee-strip{margin:8px 0 2px;max-width:340px}
   .tee-strip .h{height:22px}
 
-  /* Timtabellen: "Samlat" ligger under klockslaget på mobil så källorna får plats */
-  .tsum{display:none}
-  .tsum .badge{font-size:10.5px;padding:0 4px}
-  .tsum .mini{display:block;margin:3px 0 2px}
   @media (max-width:600px){
-    .sumc{display:none}
-    .tsum{display:block;font:400 12px var(--sans)}
-    th.t,td.t{width:60px}
-    td.c{position:relative;font-size:12.5px;padding-right:3px}
-    td.c b{font-size:15px;padding-right:12px}
-    td.c .mk{position:absolute;top:5px;right:4px;float:none;margin:0}
-    .wdir{display:block;margin:0}   /* vindriktningen på egen rad, så alla celler ser likadana ut */
     .top-actions{gap:6px}
     .top>div:first-child{min-width:0}
     .top .icon{width:36px;height:36px}
@@ -376,13 +351,15 @@
   html.dark .drow.head,html.dark th{border-bottom-color:var(--line)}
   html.dark .drow:hover,html.dark .wrow:hover,html.dark details.wday>summary:hover{background:var(--hov)}
   html.dark .drow.sel{background:#18241f;box-shadow:inset 3px 0 0 var(--acc)}
-  html.dark tr.selr td{background:#18241f;box-shadow:inset 0 1px 0 var(--line),inset 0 -1px 0 var(--line)}
-  html.dark tr.selr td:first-child{box-shadow:inset 3px 0 0 var(--acc),inset 0 1px 0 var(--line),inset 0 -1px 0 var(--line)}
   html.dark .h,html.dark .pbar{background:#222d28}
   /* Väder-vyn */
   html.dark .wx{--warm:#e07a6b;--warn:#e39a4a;--wnight:rgba(0,0,0,.32)}
   html.dark .wrow.cur{box-shadow:inset 3px 0 0 var(--acc)}
-  html.dark .wrow[aria-expanded="true"],html.dark .wsrc{background:#18241f}
+  html.dark .wrow[aria-expanded="true"],html.dark .wsrc,html.dark .wrow.sel{background:#18241f}
+  html.dark .ptab{--warm:#e07a6b;--warn:#e39a4a}
+  html.dark .wrow .why{color:#e88a7e}
+  html.dark .wrow.best{box-shadow:inset 4px 0 0 var(--acc)}
+  html.dark .wsrc .mk0{color:#6fc48a} html.dark .wsrc .mk1{color:#e6c15a} html.dark .wsrc .mk2{color:#e88a7e}
   html.dark .h.r0{background:#1d2723}
   html.dark .h.r1{background:#2b5068}
   html.dark .h.r2{background:#43809f}
@@ -396,13 +373,6 @@
   html.dark .h.best{border-bottom-color:var(--acc);box-shadow:inset 0 2px 0 rgba(121,192,143,.7)}
   html.dark .drow:not(.head) .h:hover{box-shadow:0 2px 6px rgba(0,0,0,.5)}
   /* Tabellen: svag ton i cellen, färgen bärs av ✓ ~ ✕ i hörnet i stället för hela ytan */
-  html.dark td.src0{background:rgba(63,146,89,.07)}
-  html.dark td.src1{background:rgba(208,165,54,.09)}
-  html.dark td.src2{background:rgba(185,86,75,.1)}
-  html.dark td.src0 .mk{color:#6fc48a}
-  html.dark td.src1 .mk{color:#e6c15a}
-  html.dark td.src2 .mk{color:#e88a7e}
-  html.dark .dchart{border-color:var(--rule)}
   html.dark .badge{background:#4a3115;color:#ffd39a}
   html.dark .badge.ok{background:#1d3d2a;color:#9fe0b4}
   html.dark .badge.why{background:#45201c;color:#f3b3aa}
@@ -410,18 +380,6 @@
   html.dark .badge.nb{background:#26382f;color:var(--ink)}
   html.dark .src.error,html.dark .src.stale{color:#f08f82}
   html.dark .panel,html.dark .sc{box-shadow:none}
-  /* SVG-grafer ritade med ljusa färger i attributen */
-  html.dark .dchart text{fill:var(--mute)}
-  html.dark .dchart line[stroke="#cfd9cf"]{stroke:var(--rule)}
-  html.dark .dchart polygon{fill:#e2ebe5}
-  html.dark .dchart polyline[stroke="#14332a"]{stroke:#e2ebe5}
-  html.dark .dchart circle[fill="#14332a"]{fill:#e2ebe5}
-  html.dark .dchart polyline[stroke="#2c6e91"]{stroke:#6aaed6}
-  html.dark .dchart circle[fill="#2c6e91"]{fill:#6aaed6}
-  html.dark .dchart polyline[stroke="#8c564b"]{stroke:#d29b8f}
-  html.dark .dchart circle[fill="#8c564b"]{fill:#d29b8f}
-  html.dark .dchart-leg i.yr{border-color:#6aaed6}
-  html.dark .dchart-leg i.dmi{border-color:#d29b8f}
   /* Väder-sammanfattningen: mörka himlar */
   html.dark .sum{--mute:#b9cbc2}
   html.dark .sum[data-tone="clear"]{--sky:linear-gradient(180deg,#1d3f52,#183140 60%,#14251f)}
@@ -490,7 +448,6 @@
 
   <h2 id="detailTitle"></h2>
   <div id="toWx" class="towx"></div>
-  <div id="dayChart"></div>
   <div id="detail"></div>
   </div>
   <div id="viewWeather" role="tabpanel" aria-labelledby="tab-weather" hidden></div>
@@ -1033,84 +990,6 @@ function diagnoseNoWindow(days, lim) {
   return { reasonTxt, chipsHtml: chips.length ? `<div class="hero-acts">${chips.join('')}</div>` : '' };
 }
 
-// Inline-SVG jämförelsegraf för vald dag (temperaturkurvor per källa + spridningsband + nederbörd)
-function dayChartHtml(day, lim, hasLim, wPx) {  // wPx = tillgänglig bredd i px (så att texten blir läsbar), annars 680
-  if (!day || day.hours.length < 2) return '';
-  const hrs = day.hours;
-  const temps = [];
-  for (const r of hrs) for (const id in SOURCES) { const h = r.s[id]; if (h && h.temp != null) temps.push(h.temp); }
-  if (temps.length < 2) return '';
-  let tmin = Math.min(...temps), tmax = Math.max(...temps);
-  // Gränslinjen ritas bara när den ligger nära kurvorna, annars plattas kurvorna ut av en lång skala
-  const limNear = hasLim && lim.tempMin != null && lim.tempMin >= tmin - 2 && lim.tempMin <= tmax + 2;
-  if (limNear) { tmin = Math.min(tmin, lim.tempMin); tmax = Math.max(tmax, lim.tempMin); }
-  const padT = Math.max(1, (tmax - tmin) * 0.15);
-  // Jämna axelsteg (1, 2, 5 eller 10 grader), högst ca 4 intervall
-  const step = [1, 2, 5, 10].find((st) => (tmax - tmin + 2 * padT) / st <= 4) || 10;
-  const lo = Math.floor((tmin - padT) / step) * step, hi = Math.ceil((tmax + padT) / step) * step, span = Math.max(1, hi - lo);
-  const W = Math.max(300, Math.round(wPx || 680)), Hc = 156, L = 38, R = 14, T = 14, B = 26, cw = W - L - R, ch = Hc - T - B;
-  const xOf = (i) => L + (hrs.length === 1 ? cw / 2 : (i / (hrs.length - 1)) * cw);
-  const yOf = (v) => T + (1 - (v - lo) / span) * ch;
-
-  // Spridningsband (min..max mellan källorna)
-  const topPts = [], botPts = [];
-  hrs.forEach((r, i) => {
-    const vs = Object.keys(SOURCES).map((id) => r.s[id] && r.s[id].temp).filter((x) => x != null);
-    if (vs.length) {
-      topPts.push(`${xOf(i).toFixed(1)},${yOf(Math.max(...vs)).toFixed(1)}`);
-      botPts.unshift(`${xOf(i).toFixed(1)},${yOf(Math.min(...vs)).toFixed(1)}`);
-    }
-  });
-  const band = topPts.length > 1 ? `<polygon points="${topPts.concat(botPts).join(' ')}" fill="#14332a" opacity=".13"/>` : '';
-
-  // Horisontella hjälplinjer + eventuell gränslinje
-  const ticks = []; for (let v = lo; v <= hi; v += step) ticks.push(v);
-  const grid = ticks.map((v) => {
-    const y = yOf(v).toFixed(1);
-    return `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="#cfd9cf" stroke-width="1" stroke-dasharray="2 3"/><text x="${L - 6}" y="${+y + 4}" text-anchor="end" font-size="11.5" fill="#5a6e65">${String(v).replace('-', '−')}°</text>`;
-  }).join('');
-  const limLine = limNear
-    ? `<line x1="${L}" y1="${yOf(lim.tempMin).toFixed(1)}" x2="${W - R}" y2="${yOf(lim.tempMin).toFixed(1)}" stroke="#3e9b58" stroke-width="1.4" stroke-dasharray="5 3"/><text x="${W - R - 2}" y="${(yOf(lim.tempMin) - 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#17583a" font-weight="600">min ${f1(lim.tempMin)}°</text>`
-    : '';
-
-  // Nederbördsstaplar i botten
-  const bw = Math.max(6, Math.min(22, cw / hrs.length * 0.55));
-  const bars = hrs.map((r, i) => {
-    const ps = Object.values(r.s).filter((x) => x && x.precip != null).map((x) => x.precip);
-    const pm = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : 0;
-    if (pm < 0.1) return '';
-    const bh = Math.min(ch * 0.42, Math.max(4, (pm / 3) * (ch * 0.42)));
-    const x = xOf(i) - bw / 2, y = T + ch - bh;
-    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${hourSnow(r) ? '#6ea6c6' : '#2c6e91'}" opacity=".32"/>`;
-  }).join('');
-
-  // Kurva per källa
-  const styles = {
-    smhi: 'stroke="#14332a" stroke-width="2.2"',
-    met:  'stroke="#2c6e91" stroke-width="2.2" stroke-dasharray="6 3"',
-    dmi:  'stroke="#8c564b" stroke-width="2.2" stroke-dasharray="2 3.5" stroke-linecap="round"',
-  };
-  const lines = Object.keys(SOURCES).map((id) => {
-    const pts = [];
-    hrs.forEach((r, i) => { const h = r.s[id]; if (h && h.temp != null) pts.push(`${xOf(i).toFixed(1)},${yOf(h.temp).toFixed(1)}`); });
-    const col = (styles[id].match(/stroke="([^"]+)"/) || [])[1] || '#14332a';
-    const dots = hrs.length <= 14 ? pts.map((q) => `<circle cx="${q.split(',')[0]}" cy="${q.split(',')[1]}" r="2.4" fill="${col}"/>`).join('') : '';
-    return pts.length > 1 ? `<polyline fill="none" ${styles[id] || ''} points="${pts.join(' ')}"/>${dots}` : '';
-  }).join('');
-
-  // Tidsaxel
-  const xStep = hrs.length > 16 ? 3 : hrs.length > 10 ? 2 : 1;
-  const xAxis = hrs.map((r, i) => (i % xStep === 0) ? `<text x="${xOf(i).toFixed(1)}" y="${Hc - 6}" text-anchor="middle" font-size="11" fill="#5a6e65">${hhmm(r.t)}</text>` : '').join('');
-
-  return `<div class="dchart" aria-label="Temperatur- och nederbördsjämförelse över dagen">
-    <div class="dchart-top">
-      <span><b>Källornas temperaturspann (°C)</b> &amp; nederbörd</span>
-      <span class="dchart-leg"><span><i></i>SMHI</span><span><i class="yr"></i>Yr</span><span><i class="dmi"></i>DMI</span></span>
-    </div>
-    <svg viewBox="0 0 ${W} ${Hc}" role="img" aria-label="Graf över temperatur per källa">${grid}${band}${bars}${limLine}${lines}${xAxis}</svg>
-  </div>`;
-}
-
 /* =====================================================================
    PLANERA – scorekortet (logik oförändrad)
    ===================================================================== */
@@ -1132,7 +1011,7 @@ function renderPlan() {
   if (!days.length) {
     const loading = Object.values(state.src).some((s) => s.status === 'loading');
     $('hero').innerHTML = `<p class="hbig">${loading ? 'Hämtar prognoser…' : 'Ingen prognos tillgänglig'}</p><p class="hsub">${loading ? '' : 'Kontrollera källorna längst ned och tryck på ↻.'}</p>`;
-    $('days').innerHTML = ''; $('teeOut').innerHTML = ''; if ($('dayChart')) $('dayChart').innerHTML = ''; $('detail').innerHTML = ''; $('detailTitle').textContent = ''; $('toWx').innerHTML = ''; return;
+    $('days').innerHTML = ''; $('teeOut').innerHTML = ''; $('detail').innerHTML = ''; $('detailTitle').textContent = ''; $('toWx').innerHTML = ''; return;
   }
   const selDay = days.some((d) => d.date === state.selDay) ? state.selDay : days[0].date;   // ändrar inte delat val om dagen saknas här
   let hasLim = false;
@@ -1212,35 +1091,14 @@ function renderPlan() {
   const d = days.find((x) => x.date === selDay);
   $('detailTitle').textContent = `${longDay(d.date)}, timme för timme`;
   $('toWx').innerHTML = `<button class="link" data-a="toWeather" data-d="${d.date}">Se vädret i detalj för ${esc(relDay(d.date) ? relDay(d.date).toLowerCase() : longDay(d.date).split(' ')[0].toLowerCase())} →</button>`;
-  if ($('dayChart')) $('dayChart').innerHTML = dayChartHtml(d, lim, hasLim, $('dayChart').clientWidth - 24);
-  $('detail').innerHTML = detailTable(d, hasLim, state.selHour, null, lim);
+  // Samma timrader som i Väder (tidsfiltrets timmar), med scorekortets färg och skäl per timme. Tryck = källorna.
+  const plan = { lim: hasLim ? lim : null, bw: hasLim ? bestWindow(d.hours, minLen) : null }, nowT = Math.floor(Date.now() / H) * H;
+  const prow = d.hours.filter((r) => combine(r)).map((r) => { const h = localParts(r.t).hour; return wxRowHtml({ rs: [r], h0: h, h1: h + 1 }, d, nowT, plan); }).join('');
+  const bwTxt = plan.bw ? `<p class="pbest"><i class="h mini s${plan.bw.level}" aria-hidden="true"></i>Bästa fönstret kl ${hhmm(plan.bw.from)}–${pad(localParts(plan.bw.to - 1).hour + 1)} (${plan.bw.len} h${plan.bw.level ? ', gränsfall' : ''}), markerat med kant till vänster.</p>` : hasLim ? '<p class="pbest">Inget fönster som räcker den här dagen.</p>' : '';
+  $('detail').innerHTML = `${bwTxt}<div class="ptab"><div class="whead" aria-hidden="true"><span>Kl</span><span></span><span>Temp</span><span>Nederbörd mm</span><span class="r">Vind (by) m/s</span></div>${prow}</div>
+    <p class="note">${hasLim ? 'Rutan har samma färg som i scorekortet; under raden står vad som inte passar. ' : ''}Tryck på en rad för att se SMHI, Yr och DMI var för sig${hasLim ? ' och vad varje källa ger för omdöme' : ''}. Ljus stapel och t.ex. 0,1–1,2 = spridningen mellan källorna, ▲ = oense om nederbörd. Kursivt = interpolerat från grövre tidssteg.</p>`;
 }
 
-// Timtabell med alla källor (delas av Planera och Väder). scored = färga efter aktivitetens poäng (bara Planera).
-function detailTable(d, scored, selT, note, lim) {
-  const head = `<tr><th class="t">Tid</th><th class="sumc">${scored ? 'Samlat' : 'Enighet'}</th>${Object.keys(SOURCES).map((id) => `<th class="c">${SOURCES[id].name}</th>`).join('')}</tr>`;
-  const LBL = ['passar', 'gränsfall (användbart)', 'passar inte'];
-  const body = d.hours.map((r) => {
-    const wetN = Object.values(r.s).filter((h) => h && h.precip != null && h.precip >= 0.1).length, haveN = Object.values(r.s).filter((h) => h && h.precip != null).length;
-    const rainX = haveN >= 2 && wetN > 0 && wetN < haveN;
-    const cells = Object.keys(SOURCES).map((id) => {
-      const h = r.s[id];
-      if (!h) return `<td class="c na">–</td>`;     // saknad källa visas som –, aldrig som 0
-      const st = scored && r.st ? r.st[id] : null;
-      const mk = st == null ? '' : `<span class="mk" aria-hidden="true">${['✓', '~', '✕'][st]}</span><span class="vh">${LBL[st]}. </span>`;
-      const dc = dirCard(h.dir);
-      return `<td class="c ${st == null ? '' : 'src' + st} ${rainX && h.precip != null ? 'rainx' : ''} ${h.coarse ? 'coarse' : ''}">
-        ${mk}<b>${f1(h.temp)}°</b><span>${snowy(h) ? '❄ ' : ''}${h.precip == null ? '–' : f1(h.precip)} mm${h.precip >= 0.1 && h.snow != null ? (h.snow >= 0.8 ? ' snö' : h.snow >= 0.2 ? ' snöblandat' : '') : ''}</span><span>${f1(h.wind)}${h.gust != null ? ' (' + f1(h.gust) + ')' : ''} m/s${dc ? `<i class="wdir" title="Vindriktning ${esc(dirLong(h.dir))}">${dc}</i>` : ''}</span><span class="cl">moln ${h.cloud == null ? '–' : Math.round(h.cloud)} %</span></td>`;
-    }).join('');
-    const why = (scored && r.dark) ? '<span class="badge nb">mörkt</span>'
-      : (scored && lim && r.c > 0) ? hourReasons(lim, r).map((w) => `<span class="badge ${r.c === 1 ? 'why1' : 'why'}">${esc(w)}</span>`).join('') : '';
-    const badges = r.agree.length ? r.agree.map((a) => `<span class="badge">${esc(a)}</span>`).join('') : (!why && Object.values(r.s).filter(Boolean).length > 1 ? '<span class="badge ok">överens</span>' : '');
-    // Samlat/Enighet: egen kolumn på dator, under klockslaget på mobil (mer plats åt källorna). Bara en av dem syns.
-    const sumc = `${scored && r.c != null ? `<i class="h s${r.c} mini"></i><span class="vh">${LBL[r.c]}. </span>` : ''}${why}${badges}`;
-    return `<tr class="${r.t === selT ? 'selr' : ''}" data-row-t="${r.t}"><td class="t">${hhmm(r.t)}<div class="tsum">${sumc}</div></td><td class="sumc">${sumc}</td>${cells}</tr>`;
-  }).join('');
-  return `<table>${head}${body}</table><p class="note">${note ? esc(note) : 'Varje källa visar temperatur, nederbörd, vind (byvind, riktning) och moln. ❄ betyder att källan själv anger snö. Orange ram betyder att källorna är oense om nederbörd. Kursiv text är interpolerad från grövre tidssteg.'}</p>`;
-}
 
 function renderEditor(mode) {
   const custom = !!mode.custom, id = state.act;
@@ -1641,9 +1499,16 @@ function wxGroupVals(g) {
   return { c, per, dis };
 }
 
-// En rad (timme eller block) i tabellen + dess utfällbara källrad
-function wxRowHtml(g, d, nowT) {
-  const { c, per, dis } = wxGroupVals(g), block = g.rs.length > 1, k = `${d.date}-${g.h0}`;
+// En rad (timme eller block) i tabellen + dess utfällbara källrad.
+// plan = {lim, bw} i Planera: rutan i scorekortets färg, skäl (kallt, vind …), bästa fönstret och källornas ✓ ~ ✕.
+const SCORE_LBL = ['passar', 'gränsfall', 'passar inte'];
+function wxRowHtml(g, d, nowT, plan) {
+  const { c, per, dis } = wxGroupVals(g), block = g.rs.length > 1, k = `${plan ? 'p' : ''}${d.date}-${g.h0}`;
+  const r0 = g.rs[0], scored = !!(plan && plan.lim && r0.st);
+  const sc = scored ? (r0.dark ? 'dark' : r0.c != null ? 's' + r0.c : '') : '';
+  const scTxt = scored ? (r0.dark ? 'mörkt' : r0.c != null ? SCORE_LBL[r0.c] : '') : '';
+  const why = scored && !r0.dark && r0.c > 0 ? hourReasons(plan.lim, r0) : [];
+  const inBest = !!(plan && plan.bw && r0.t >= plan.bw.from && r0.t < plan.bw.to);
   const night = isNight(g.rs[Math.floor(g.rs.length / 2)].t), isNow = g.rs[0].t === nowT;
   const desc = describe({ precip: c.rate, snow: c.snow, cloud: c.cloud }, night);
   const tm = block ? `${pad(g.h0)}–${pad(g.h1 % 24)}` : pad(g.h0);
@@ -1655,14 +1520,15 @@ function wxRowHtml(g, d, nowT) {
     : `<span class="dry">${c.precip == null ? '–' : '0'}</span>`;
   const hot = c.gust != null && c.gust >= 10;
   const w = c.wind == null ? '–' : `<b>${f1(c.wind)}</b>${c.gust != null ? ` <span class="gs${hot ? ' hot' : ''}">(${Math.round(c.gust)})</span>` : ''}${windArrow(c.dir)}`;
-  const lbl = `${block ? 'kl ' + tm : 'kl ' + tm}${isNow ? ', nu' : ''}: ${deg(c.temp)}${block ? ' som högst' : ''}${desc.label ? ', ' + desc.label.toLowerCase() : ''}, nederbörd ${f1(c.precip)} mm${rng ? ' (källorna ' + f1(vMin(pp)) + ' till ' + f1(pmx) + ')' : ''}${dis ? ', källorna oense om nederbörd' : ''}, vind ${f1(c.wind)} meter per sekund${c.gust != null ? ', byar ' + Math.round(c.gust) : ''}${c.dir != null ? ', från ' + kmpLong(c.dir) : ''}`;
+  const lbl = `${block ? 'kl ' + tm : 'kl ' + tm}${isNow ? ', nu' : ''}${scTxt ? ', ' + scTxt + (why.length ? ' (' + why.join(', ') + ')' : '') : ''}${inBest ? ', bästa fönstret' : ''}: ${deg(c.temp)}${block ? ' som högst' : ''}${desc.label ? ', ' + desc.label.toLowerCase() : ''}, nederbörd ${f1(c.precip)} mm${rng ? ' (källorna ' + f1(vMin(pp)) + ' till ' + f1(pmx) + ')' : ''}${dis ? ', källorna oense om nederbörd' : ''}, vind ${f1(c.wind)} meter per sekund${c.gust != null ? ', byar ' + Math.round(c.gust) : ''}${c.dir != null ? ', från ' + kmpLong(c.dir) : ''}`;
   const open = !!(state.wSrc && state.wSrc[k]);
-  const srcRows = Object.entries(per).map(([id, p]) => `<tr><th scope="row">${SOURCES[id].name}</th><td>${p.tlo === p.thi || !block ? deg(p.thi) : deg(p.tlo) + ' till ' + deg(p.thi)}</td><td>${f1(p.precip)} mm${p.snow ? ' ❄' : ''}</td><td>${f1(p.wind)}${p.gust != null ? ' (' + Math.round(p.gust) + ')' : ''}</td></tr>`).join('');
-  const cls = ['wrow', night ? 'nt' : '', isNow ? 'cur' : '', c.coarse ? 'ip' : ''].filter(Boolean).join(' ');
+  const mk = (id) => { const st = scored ? r0.st[id] : null; return st == null ? '' : `<td class="mk${st}" aria-label="${SCORE_LBL[st]}">${['✓', '~', '✕'][st]}</td>`; };
+  const srcRows = Object.entries(per).map(([id, p]) => `<tr><th scope="row">${SOURCES[id].name}</th><td>${p.tlo === p.thi || !block ? deg(p.thi) : deg(p.tlo) + ' till ' + deg(p.thi)}</td><td>${f1(p.precip)} mm${p.snow ? ' ❄' : ''}</td><td>${f1(p.wind)}${p.gust != null ? ' (' + Math.round(p.gust) + ')' : ''}</td>${mk(id)}</tr>`).join('');
+  const cls = ['wrow', night && !plan ? 'nt' : '', isNow ? 'cur' : '', c.coarse ? 'ip' : '', inBest ? 'best' : '', plan && state.selHour === r0.t ? 'sel' : ''].filter(Boolean).join(' ');
   return `<button class="${cls}" data-a="wsrc" data-k="${k}" data-fk="wk${k}" aria-expanded="${open}" aria-controls="ws-${k}" aria-label="${esc(lbl)}. Visa källorna.">
-      <span class="tm">${tm}${isNow ? '<small>nu</small>' : ''}</span>${wIcon(desc, 28)}<span class="tp${tClass(c.temp)}">${deg(c.temp)}</span>
-      <span class="pc">${pc}</span><span class="wd">${w}</span></button>
-    <div class="wsrc" id="ws-${k}" ${open ? '' : 'hidden'}><table><tr><th>${block ? 'Kl ' + tm : 'Kl ' + tm}</th><th>Temp</th><th>Nederbörd</th><th>Vind (by) m/s</th></tr>${srcRows}</table></div>`;
+      <span class="tm">${sc ? `<i class="h mini ${sc}" aria-hidden="true"></i>` : ''}${tm}${isNow ? '<small>nu</small>' : ''}</span>${wIcon(desc, 28)}<span class="tp${tClass(c.temp)}">${deg(c.temp)}</span>
+      <span class="pc">${pc}</span><span class="wd">${w}</span>${why.length ? `<span class="why">${esc(why.join(' · '))}</span>` : ''}</button>
+    <div class="wsrc" id="ws-${k}" ${open ? '' : 'hidden'}><table><tr><th>${block ? 'Kl ' + tm : 'Kl ' + tm}</th><th>Temp</th><th>Nederbörd</th><th>Vind (by) m/s</th>${scored ? '<th>Passar</th>' : ''}</tr>${srcRows}</table></div>`;
 }
 
 function renderWeather() {
