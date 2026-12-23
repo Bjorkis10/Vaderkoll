@@ -6,7 +6,7 @@
 
 Välj en plats första gången du öppnar Väderkoll. Sök efter en ort i Sverige, ange koordinater eller välj **Min plats**. Tryck på platsnamnet för att byta plats eller spara en favorit.
 
-- **Planera** visar upp till sju dagar som ett scorekort. Välj aktivitet och anpassa tider och gränsvärden. Grönt betyder att tiden passar, gult att den är ett gränsfall och rött att den inte passar. En orange triangel visar oenighet om nederbörd. Prova **Kolla en starttid** för att bedöma en hel golfrunda.
+- **Planera** visar upp till sju dagar som ett scorekort. Välj aktivitet och anpassa tider och gränsvärden. Grönt betyder att tiden passar, gult att den är ett gränsfall och rött att den inte passar. Blekare färger med streckad kant är ungefärliga och ger inga exakta starttider. En orange triangel visar oenighet om nederbörd. Prova **Kolla en starttid** för att bedöma en hel golfrunda.
 - **Översikt** visar nästa prognostimmar, utetid idag och vädret de kommande dagarna.
 - **Timprognos** visar aktuell eller nästa tillgängliga prognos, ett diagram för upp till 48 timmar och en tabell per dag. Tryck på en tidsrad för att jämföra källorna. Läs mer under **Om prognosen**.
 - **Jämför** visar hur prognoserna skiljer sig åt för en vald timme. Välj till exempel nederbörd eller vind. Uppskattade värden markeras separat och ingår inte i diagrammets linjer.
