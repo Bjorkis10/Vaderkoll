@@ -1438,16 +1438,22 @@ function missingEvidence(r,lim) {
 const limitNumber = v => String(Number(v)).replace('.', ',');
 // Never round a violation back to the permitted side of a custom limit.
 function warningNumber(value,low,high) {
-  const rounded = Number(value.toFixed(3));
-  if ((low != null && (value < low) !== (rounded < low)) ||
-      (high != null && (value > high) !== (rounded > high)) ||
-      (value !== 0 && rounded === 0)) return limitNumber(value);
-  return limitNumber(rounded);
+  // Start at the precision of the limit and add decimals only when needed.
+  const places = Math.max(1, ...[low,high].map(v => (String(Number(v ?? 0)).split('.')[1] || '').length));
+  for (let digits = places; digits <= Math.max(places,3); digits++) {
+    const rounded = Number(value.toFixed(digits));
+    if ((low == null || (value < low) === (rounded < low)) &&
+        (high == null || (value > high) === (rounded > high)) &&
+        (value === 0 || rounded !== 0)) return limitNumber(rounded);
+  }
+  return limitNumber(value);
 }
 // Keep the score independent of evidence quality. Use the same warnings on screen and in shares.
+// The brief version keeps every warning but leaves limits and comparisons to the planner.
 function advice(rows,lim,level,wholeHours=true) {
   const ids = Object.keys(SOURCES), fields = activeFields(lim);
-  const warnings = [], notes = [], reports = new Map();
+  const warnings = [], brief = [], notes = [], reports = new Map();
+  const warn = (text, short = text) => { warnings.push(text); brief.push(short); };
   let repeatedConflict = false;
   const dry = ids.filter(id=>fresh(id) && rows.every(r=>nativeValue(r.s[id],'precip') && r.s[id].precip===0));
   for (const id of ids) {
@@ -1467,7 +1473,7 @@ function advice(rows,lim,level,wholeHours=true) {
       if (!violations.length) continue;
       const prefix = current ? name : 'Äldre prognos från '+name;
       const coarse = violations.filter(r=>!nativeValue(r.s[id],k));
-      if (coarse.length) warnings.push(prefix+' har grova tidssteg med '+label+' utanför din gräns. Tidpunkten är osäker.');
+      if (coarse.length) warn(prefix+' har grova tidssteg med '+label+' utanför din gräns. Tidpunkten är osäker.');
       const exact = violations.filter(r=>nativeValue(r.s[id],k));
       if (!exact.length) continue;
       const values = exact.map(r=>r.s[id][k]), min = Math.min(...values), max = Math.max(...values);
@@ -1476,14 +1482,14 @@ function advice(rows,lim,level,wholeHours=true) {
       const limits = [];
       if (lowLimit!=null && min<lowLimit) limits.push('minst '+limitNumber(lowLimit)+' '+unit);
       if (highLimit!=null && max>highLimit) limits.push('högst '+limitNumber(highLimit)+' '+(k==='precip'?'mm/h':unit));
-      const range = (min===max ? fmt(max) : fmt(min)+'–'+fmt(max))+' '+unit;
+      const range = (fmt(min)===fmt(max) ? fmt(max) : fmt(min)+'–'+fmt(max))+' '+unit;
       let detail = label+' '+range+' kl '+intervals(exact);
       if (k==='precip') {
         if (exact.length>1) detail = range+' nederbörd per timme kl '+intervals(exact);
         // An overlapping hour supports a warning, never a prorated round total.
         if (wholeHours && rows.length>1 && rows.every(r=>nativeValue(r.s[id],k))) {
           const total = rows.reduce((sum,r)=>sum+r.s[id][k],0);
-          if (total>max) detail += ', totalt '+(total<.001?'<0,001':warningNumber(total))+' mm under perioden';
+          if (total>max) detail += ', totalt '+(total<.001?'<0,001':warningNumber(total,null,highLimit))+' mm under perioden';
         }
         if (current && exact.filter(r=>severity(r)===2 && ids.some(other=>fresh(other) &&
           nativeValue(r.s[other],k) && r.s[other][k]<=lim.precipMax)).length>1) repeatedConflict = true;
@@ -1495,7 +1501,7 @@ function advice(rows,lim,level,wholeHours=true) {
           exact.every(r=>nativeValue(r.s[other],k) && judge(lim,{[k]:r.s[other][k]})===0)) : [];
         const contrast = within.length ? ' '+sourceNames(within)+' visar '+label+' inom gränsen då.' : '';
         const rule = limits.length>1 ? 'Dina gränser är ' : 'Din gräns är ';
-        reports.set(key,{ids:[],current,text:detail+'. '+rule+sourceList.format(limits)+'.'+contrast});
+        reports.set(key,{ids:[],current,brief:detail+'.',text:detail+'. '+rule+sourceList.format(limits)+'.'+contrast});
       }
       reports.get(key).ids.push(id);
     }
@@ -1503,12 +1509,13 @@ function advice(rows,lim,level,wholeHours=true) {
   for (const report of reports.values()) {
     const names = sourceNames(report.ids);
     const older = report.ids.length>1 ? 'Äldre prognoser från ' : 'Äldre prognos från ';
-    warnings.push((report.current ? names+' visar ' : older+names+' visade ')+report.text);
+    const lead = report.current ? names+' visar ' : older+names+' visade ';
+    warn(lead+report.text,lead+report.brief);
   }
   if (lim.precipMax!=null && dry.length && rows.some(r=>Object.values(r.s).some(h=>h?.precip>lim.precipMax))) {
-    warnings.unshift(sourceNames(dry)+' visar uppehåll.');
+    for (const list of [warnings,brief]) list.unshift(sourceNames(dry)+' visar uppehåll.');
   }
-  if (repeatedConflict && level<2) warnings.push('Ha en reservtid om du vill undvika nederbörd.');
+  if (repeatedConflict && level<2) warn('Ha en reservtid om du vill undvika nederbörd.');
   const low = Math.min(...rows.map(r=>Object.values(r.st).filter(v=>v!=null).length));
   const full = ids.filter(id=>rows.every(r=>r.st[id]!=null));
   if (low<ids.length) notes.push(low===1 && full.length===1 ? 'Endast '+sourceNames(full)+' täcker hela perioden med komplett timprognos.' :
@@ -1517,7 +1524,7 @@ function advice(rows,lim,level,wholeHours=true) {
   if (pending) notes.push('Väntar på '+pendingNames()+'.');
   const label = level===2 ? 'Passar inte hela rundan' : repeatedConflict ? 'Stor oenighet om nederbörden' :
     level===1 ? 'Gränsfall' : warnings.length ? 'Möjlig tid med förbehåll' : 'Passar hela rundan';
-  return {pending, conditional:level<2 && warnings.length>0, label, note:[...warnings,...notes].join(' ')};
+  return {pending, conditional:level<2 && warnings.length>0, label, note:[...warnings,...notes].join(' '), brief:[...brief,...notes].join(' ')};
 }
 // Bygger dagslista: [{date, hours:[{t, s:{smhi,met,dmi}}]}] inom tidsfiltret
 function buildDays(from = state.from, to = state.to) {   // Planera: tidsfiltret, Väder: 0-24
@@ -2891,7 +2898,7 @@ function opportunities(days) {
     const info = w && advice(rows.filter(r=>r.t>=w.from && r.t<w.to),limits,w.level);
     const frost = w && modeOpt(id,'frost') && localParts(w.from).hour<11 && frostNoteFor(today,full);
     const summary = provisional() ? 'Preliminär prognos' : !w ? 'Ingen bekräftad tid' :
-      [info.label.replace('rundan','perioden'),frost,info.note].filter(Boolean).join(' ');
+      [info.label.replace('rundan','perioden'),[frost,info.brief].filter(Boolean).join(' ')].filter(Boolean).join('. ');
     return `<button class="opportunity" data-a="opportunity" data-fk="opp-${i}" data-id="${esc(id)}" data-d="${today}">
       <i class="stamp s${i}">${icon(id==='wgolf'?'snow':Object.hasOwn(icons,id)?id:'plan')}</i>
       <span><b>${esc(name)}</b><small>${len} h · ${esc(summary)}</small></span>
