@@ -530,6 +530,36 @@ nav.menu button[aria-selected=true]::after{content:'';position:absolute;inset:au
 .coast{position:absolute;inset:0;z-index:-1;background:var(--sky);mask-image:linear-gradient(90deg,transparent 24%,black 61%);display:flex;justify-content:flex-end}
 .coast svg{height:100%;width:auto;flex:none;mask-image:linear-gradient(90deg,transparent,black 25%)}
 .dark .coast{filter:brightness(.76) saturate(.92);mask-image:linear-gradient(90deg,transparent 34%,black 70%)}
+/* Sky layers follow data-sky, data-fall, data-heavy and data-night. */
+.coast .w{display:none}
+:is([data-sky=clear],[data-sky=few],[data-sky=half],[data-sky=mostly]):not([data-night="1"]) .sun,
+:is([data-sky=clear],[data-sky=few],[data-sky=half]):not([data-night="1"]) .glint,
+:is([data-sky=clear],[data-sky=few],[data-sky=half],[data-sky=mostly])[data-night="1"] .moon,
+:is([data-sky=clear],[data-sky=few],[data-sky=half])[data-night="1"] .stars,
+:is([data-sky=few],[data-sky=half],[data-sky=mostly],[data-sky=neutral]) .c1,
+:is([data-sky=few],[data-sky=half],[data-sky=mostly]) .c2,:is([data-sky=half],[data-sky=mostly],[data-sky=neutral]) .c3,
+[data-sky=overcast] .low,:is([data-sky=overcast],[data-sky=mostly]) .high,
+:is([data-fall=rain],[data-fall=sleet]) .rain .fall,:is([data-fall=snow],[data-fall=sleet]) .snow .fall,
+[data-fall=rain][data-heavy="1"] .rain .heavy,[data-fall=snow][data-heavy="1"] .snow .heavy{display:inline}
+:is([data-sky=half],[data-sky=mostly]) .sun{transform:translate(255px,28px) scale(.7)}
+[data-sky=half] .glint{opacity:.45}
+:is([data-sky=half],[data-sky=mostly]) .clouds{opacity:.96}
+[data-sky=overcast] .birds,[data-night="1"] .birds{display:none}
+.panorama[data-sky=neutral]{--sky:linear-gradient(#9fd3ec,#d9eff6 62%);--air:linear-gradient(180deg,#c1e9fa,#e6f5fa)}
+.panorama[data-sky=mostly]{--sky:linear-gradient(#a3c4d6,#d5e2e6 60%,#f0e6d0)}
+.panorama[data-sky=overcast]{--sky:linear-gradient(#a9b8c2,#d3dcdf 62%);--air:linear-gradient(180deg,#d3dfe6,#e6ecee)}
+.dark .panorama[data-sky=neutral]{--sky:linear-gradient(#1d4e78,#47789a 62%);--air:linear-gradient(#142d4b,#184269)}
+.dark [data-sky=mostly] .banks{filter:brightness(.7)}
+.dark .panorama[data-sky=mostly]{--sky:linear-gradient(#24465f,#7b7f80)}
+.dark .panorama[data-sky=overcast]{--sky:linear-gradient(#4a5d6c,#61737f 62%);--air:linear-gradient(#1a2c3d,#26394a)}
+.panorama[data-night="1"]{--sky:linear-gradient(#7f9fc6,#b9cbe2 62%);--air:linear-gradient(180deg,#c9daee,#dfe8f3)}
+.dark [data-sky=overcast] .banks{filter:brightness(.62)}
+.dark [data-sky=overcast][data-night="1"] .banks{filter:brightness(.36)}
+.dark .panorama[data-night="1"]{--sky:linear-gradient(#0b1c38,#2a466b 62%);--air:linear-gradient(#0d1f37,#142f4f)}
+[data-sky=overcast] .land{filter:saturate(.5)}
+[data-night="1"] .land{filter:brightness(.62) saturate(.7)}
+[data-night="1"] .banks{filter:brightness(.78)}
+[data-night="1"] .clouds{fill:#b4c1d6}
 .panorama .wrap{padding:clamp(26px,3vw,45px) 0}
 .panorama h1{display:flex;align-items:center;gap:18px;font-size:clamp(28px,2.6vw,42px)}
 .panorama h1 span{font-size:16px;font-weight:550;letter-spacing:0}
@@ -1750,8 +1780,8 @@ function render() {
   }
   else if (state.view === 'weather') renderWeather();
   else {
-    renderSund();
-    mountCoast($('view'+cap(state.view)).querySelector?.('.panorama'),false);
+    const sky = renderSund();
+    mountCoast($('view'+cap(state.view)).querySelector?.('.panorama'),false,sky);
   }
   if ($('shareDialog').open) {
     const text = state.ticketTee ? state.teeText : state.shareText;
@@ -2826,18 +2856,36 @@ function coast(golf = false) {
     <path fill="#122e48" d="M-96 120l20-16h25l20 16h-30l-15-12-15 12Z"/>
     <path fill="#fff6d8" d="M-81 120h8v9h-8Zm25 4h5v5h-5Zm11 0h5v5h-5Z"/>
   </g>`;
-  const sky=`<circle cx="850" cy="127" r="79" fill="#ffbf35"/>
-  <g fill="#fffced" opacity=".82">
-    <path d="M432 115q10-8 50-8 9-14 42-10Q548 71 598 87q21 4 25 15 37-3 43 7l77 6Z"/>
-    <path d="M865 91q12-6 55-7 10-12 38-9 13-21 56-17 11-18 50-20 62 0 74 28 40-3 64 19L1200 91Z"/>
-    <path d="M703 162q33-7 67-6 21-19 53-6 26-2 36 7l66 5Z"/>
+  // Sky parts are separate layers. The .panorama data attributes decide which ones show.
+  // Cloud cover hangs from the top edge and fades into the page sky, so no edge shows on phones.
+  const bank=(name,base,shift,color)=>{
+    let d=`M1210 0V${base}`,x=1210;
+    for(let i=shift;x>0;i++){const w=[150,96,190,120,74][i%5];d+=`q${-w/2} ${w*.3} ${-w} 0`;x-=w;}
+    return `<linearGradient id="${name}" gradientUnits="userSpaceOnUse" x2="0" y2="60"><stop stop-color="${color}" stop-opacity="0"/><stop offset="1" stop-color="${color}"/></linearGradient>${path(d+'V0Z',`url(#${name})`)}`;
+  };
+  let grain=11;
+  const speck=()=>(grain=grain*48271%2147483647)/2147483647;
+  const scatter=(n,draw)=>repeat(n,()=>draw(Math.round(330+speck()*870),Math.round(20+speck()*290)));
+  const drops=(n,o)=>scatter(n,(x,y)=>`M${x+o} ${y+o}l-7 21`);
+  const flakes=(n,o)=>scatter(n,(x,y)=>`<circle cx="${x+o}" cy="${y+o}" r="${2.4+(x%3)*.7}"/>`);
+  const sky=`<g class="w stars" fill="#fffbe6">${repeat(40,i=>`<circle cx="${Math.round(330+speck()*860)}" cy="${Math.round(6+speck()*140)}" r="${1+(i%3)*.6}"/>`)}</g>
+  <circle class="w sun" cx="850" cy="127" r="79" fill="#ffbf35"/>
+  <path class="w moon" fill="#fff3cf" d="M868 62a50 50 0 1 0 38 78 42 42 0 1 1-38-78Z"/>
+  <g class="banks"><g class="w low">${bank('b3',138,0,'#c3cdd3')}${bank('b2',94,2,'#b1bec7')}</g><g class="w high">${bank('b1',48,4,'#9fafba')}</g></g>
+  <g class="clouds" fill="#fffced" opacity=".82">
+    <path class="w c1" d="M432 115q10-8 50-8 9-14 42-10Q548 71 598 87q21 4 25 15 37-3 43 7l77 6Z"/>
+    <path class="w c2" d="M865 91q12-6 55-7 10-12 38-9 13-21 56-17 11-18 50-20 62 0 74 28 40-3 64 19L1200 91Z"/>
+    <path class="w c3" d="M703 162q33-7 67-6 21-19 53-6 26-2 36 7l66 5Z"/>
   </g>
-  <g fill="none" stroke="#17385b" stroke-width="2.5" stroke-linecap="round">
+  <g class="birds" fill="none" stroke="#17385b" stroke-width="2.5" stroke-linecap="round">
     <path d="M692 60q11 0 17 10 5-12 19-14M734 84q8-2 13 5 4-9 13-9M653 79q5 0 11 6 2-6 9-8"/>
   </g>`;
+  const fall=`<g class="rain" fill="none" stroke="#e9f7ff" stroke-width="2.6" stroke-linecap="round" opacity=".8">
+    <path class="w fall" d="${drops(46,0)}"/><path class="w heavy" d="${drops(46,14)}"/></g>
+  <g class="snow" fill="#fff"><g class="w fall">${flakes(58,0)}</g><g class="w heavy">${flakes(58,16)}</g></g>`;
   const sea=`<rect y="207" width="1200" height="133" fill="url(#water)"/>
   ${repeat(170,()=>{const x=310+rand()*890,y=208+rand()*130;return `<rect x="${x}" y="${y}" width="${rand()*64+4}" height="${rand()*2+.4}" fill="${rand()>.5?'#fffbd9':'#137999'}" opacity="${rand()*.4}"/>`;})}
-  ${repeat(57,()=>{const y=rand()*129;return `<rect x="${850+(rand()-.7)*(94+y)}" y="${208+y}" width="${rand()*61+7}" height="${rand()*3+.6}" fill="${rand()>.5?'#fff8c4':'#ffc557'}" opacity=".9"/>`;})}
+  <g class="w glint">${repeat(57,()=>{const y=rand()*129;return `<rect x="${850+(rand()-.7)*(94+y)}" y="${208+y}" width="${rand()*61+7}" height="${rand()*3+.6}" fill="${rand()>.5?'#fff8c4':'#ffc557'}" opacity=".9"/>`;})}</g>
   ${island(240,217,451,28,21,'#4888a2')}
   ${island(270,250,391,33,45,'#165979')}
   ${boat}
@@ -2857,7 +2905,7 @@ function coast(golf = false) {
     ${fir(1147,322,211,'#123b4e')}${fir(1081,320,140,'#123b4e')}`;
   return `<div class="coast" aria-hidden="true"><svg viewBox="0 0 1200 340" preserveAspectRatio="xMaxYMid meet">
     <defs><linearGradient id="water" x2="0" y2="1"><stop stop-color="#86ddda"/><stop offset="1" stop-color="#2297b6"/></linearGradient></defs>
-    ${sky}${island(556,210,302,17,12,'#719faf')}${island(872,210,452,23,24,'#6095ac')}${golf?green:sea}
+    ${sky}<g class="land">${island(556,210,302,17,12,'#719faf')}${island(872,210,452,23,24,'#6095ac')}${golf?green:sea}</g>${fall}
   </svg></div>`;
 }
 
@@ -2894,8 +2942,14 @@ function scenery(golf) {
 }
 // Keep the thousands of decorative SVG paths out of repeated HTML parsing.
 const artwork = new Map();
-function mountCoast(container,golf) {
+// The picture must agree with the printed hour. Without one hour it stays neutral.
+function skyOf(c,night) {
+  const w = c ? classify(c) : {};
+  return { sky: w.cover || 'neutral', fall: w.lvl ? w.key : '', heavy: w.lvl > 1 ? '1' : '', night: c && night ? '1' : '' };
+}
+function mountCoast(container,golf,sky=skyOf()) {
   if (!container?.prepend) return;
+  Object.assign(container.dataset,sky);
   if (!artwork.has(golf)) {
     const template=document.createElement('template');
     template.innerHTML=scenery(golf);
@@ -2995,6 +3049,7 @@ function renderSund() {
     <section><div class="heading"><h2>Utetid idag</h2><button class="link" data-a="view" data-v="plan">Veckan →</button></div>${activities.join('')}</section></div>
     <section class="forecast"><h2>${days.length===7?'Sju dagar':'Kommande dygn'}</h2><div class="dates">${dates}</div>
     <small>Idag visas återstående timmar. ≈ är ungefärlig nederbörd. Streck betyder att underlag saknas.</small></section></div>`;
+  return skyOf(c,isNight(c.t));
 }
 
 function renderComparison(panel,all) {
